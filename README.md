@@ -252,4 +252,4 @@ git tag -a v0.2.0 -m "v0.2.0"
 git push origin v0.2.0
 ```
 
-The tag must match the workspace version. The release workflow builds Linux x64 and arm64, macOS Intel, macOS Apple Silicon, and Windows x64 archives, runs each native binary against the bundled rules, publishes SHA-256 checksums with the CHANGELOG section as release notes, and smoke-tests the published install scripts against the release assets.
+The tag must match the workspace version. The release workflow builds Linux x64 and arm64, macOS Intel, macOS Apple Silicon, and Windows x64 archives, runs each native binary against the bundled rules, publishes SHA-256 checksums with the CHANGELOG section as release notes, and smoke-tests the published install scripts against the release assets. Its `crates-io` job then publishes the workspace with a short-lived token from crates.io trusted publishing, so no registry token is stored in the repository.
