@@ -43,7 +43,6 @@ sentinel scan autogen/
 For monorepos, keep generated and vendored files out of scope with `sentinel.yml`:
 
 ```yaml
-rules_dir: rules
 exclude:
   - target/**
   - node_modules/**

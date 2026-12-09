@@ -54,6 +54,30 @@ pub struct MatchSpec {
     pub config_key: Vec<String>,
 }
 
+/// The default rule pack under `pack/`, compiled in so installed binaries do
+/// not depend on the source tree. Keep in sync with that directory; a test
+/// checks it.
+const BUNDLED_RULES: &[(&str, &str)] = &[
+    bundled_rule!("agents/excessive-permissions.yml"),
+    bundled_rule!("agents/external-destinations.yml"),
+    bundled_rule!("agents/unsafe-autonomy.yml"),
+    bundled_rule!("mcp/dangerous-tools.yml"),
+    bundled_rule!("prompts/indirect-prompt-injection.yml"),
+    bundled_rule!("prompts/prompt-injection.yml"),
+    bundled_rule!("secrets/common-secrets.yml"),
+    bundled_rule!("workflows/github-actions-risk.yml"),
+];
+
+macro_rules! bundled_rule {
+    ($path:literal) => {
+        (
+            $path,
+            include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/pack/", $path)),
+        )
+    };
+}
+use bundled_rule;
+
 #[derive(Debug, Clone)]
 pub struct RuleSet {
     rules: Vec<Rule>,
@@ -64,6 +88,16 @@ impl RuleSet {
         for rule in &rules {
             rule.validate()?;
         }
+        Ok(Self { rules })
+    }
+
+    /// The rule pack shipped with Sentinel.
+    pub fn bundled() -> Result<Self> {
+        let mut rules = BUNDLED_RULES
+            .iter()
+            .map(|(path, raw)| parse_rule(raw, &format!("bundled rule {path}")))
+            .collect::<Result<Vec<_>>>()?;
+        rules.sort_by(|left, right| left.id.cmp(&right.id));
         Ok(Self { rules })
     }
 
@@ -81,11 +115,7 @@ impl RuleSet {
 
             let raw = fs::read_to_string(path)
                 .with_context(|| format!("failed to read rule {}", path.display()))?;
-            let rule: Rule = serde_yaml::from_str(&raw)
-                .with_context(|| format!("failed to parse rule {}", path.display()))?;
-            rule.validate()
-                .with_context(|| format!("failed to validate rule {}", path.display()))?;
-            rules.push(rule);
+            rules.push(parse_rule(&raw, &path.display().to_string())?);
         }
 
         rules.sort_by(|left, right| left.id.cmp(&right.id));
@@ -238,6 +268,14 @@ fn find_config_key(contents: &str, config_key: &str) -> Option<usize> {
         .and_then(|regex| regex.find(contents).map(|matched| matched.start()))
 }
 
+fn parse_rule(raw: &str, origin: &str) -> Result<Rule> {
+    let rule: Rule =
+        serde_saphyr::from_str(raw).with_context(|| format!("failed to parse rule {origin}"))?;
+    rule.validate()
+        .with_context(|| format!("failed to validate rule {origin}"))?;
+    Ok(rule)
+}
+
 fn is_yaml(path: &Path) -> bool {
     path.extension()
         .and_then(|value| value.to_str())
@@ -248,6 +286,21 @@ fn is_yaml(path: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn bundled_rules_match_the_rules_directory() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("pack");
+        let on_disk = RuleSet::load_dir(&root).unwrap();
+        let bundled = RuleSet::bundled().unwrap();
+
+        let ids = |set: &RuleSet| set.rules().iter().map(|r| r.id.clone()).collect::<Vec<_>>();
+        assert!(!bundled.is_empty());
+        assert_eq!(
+            ids(&bundled),
+            ids(&on_disk),
+            "add new files under pack/ to BUNDLED_RULES"
+        );
+    }
 
     #[test]
     fn parses_v1_rule_yaml() {
@@ -267,7 +320,7 @@ match:
     - md
 "#;
 
-        let rule: Rule = serde_yaml::from_str(raw).unwrap();
+        let rule: Rule = serde_saphyr::from_str(raw).unwrap();
         rule.validate().unwrap();
         assert_eq!(rule.id, "PROMPT001");
         assert_eq!(rule.severity, Severity::High);

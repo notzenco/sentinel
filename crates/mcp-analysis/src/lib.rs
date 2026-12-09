@@ -418,12 +418,11 @@ fn collect_dangerous_structured_tools(value: &Value, matched_tools: &mut HashSet
         Value::Object(map) => {
             for (key, value) in map {
                 let key = normalize_key(key);
-                if matches!(key.as_str(), "name" | "tool" | "function_name" | "command") {
-                    if let Some(tool) = value.as_str() {
-                        if is_dangerous_tool(tool) {
-                            matched_tools.insert(tool.to_ascii_lowercase());
-                        }
-                    }
+                if matches!(key.as_str(), "name" | "tool" | "function_name" | "command")
+                    && let Some(tool) = value.as_str()
+                    && is_dangerous_tool(tool)
+                {
+                    matched_tools.insert(tool.to_ascii_lowercase());
                 }
 
                 if matches!(

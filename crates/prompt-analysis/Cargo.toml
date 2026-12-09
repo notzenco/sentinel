@@ -1,15 +1,15 @@
 [package]
-name = "sentinel-prompt-analysis"
+name = "sentinel-ai-prompt-analysis"
 version.workspace = true
+description = "Prompt injection checks for the Sentinel scanner"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 rust-version.workspace = true
 
 [dependencies]
 regex.workspace = true
-sentinel-common = { path = "../common" }
-sentinel-findings = { path = "../findings" }
-sentinel-rules = { path = "../rules" }
+sentinel-common.workspace = true
+sentinel-findings.workspace = true
+sentinel-rules.workspace = true
 

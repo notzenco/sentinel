@@ -1,10 +1,11 @@
 [package]
 name = "sentinel-git-integration"
 version.workspace = true
+# Not used by the CLI yet.
+publish = false
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 rust-version.workspace = true
 
 [dependencies]

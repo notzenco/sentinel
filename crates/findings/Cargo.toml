@@ -1,14 +1,13 @@
 [package]
-name = "sentinel-findings"
+name = "sentinel-ai-findings"
 version.workspace = true
+description = "Finding, severity and report types for the Sentinel scanner"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
-homepage.workspace = true
 rust-version.workspace = true
 
 [dependencies]
-chrono.workspace = true
 serde.workspace = true
 thiserror.workspace = true
 

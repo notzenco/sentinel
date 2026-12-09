@@ -23,4 +23,9 @@ runs:
       run: cargo install --path "$GITHUB_ACTION_PATH/apps/cli" --locked
     - name: Run Sentinel
       shell: bash
-      run: sentinel ci "${{ inputs.path }}" --fail-on "${{ inputs.fail-on }}" --sarif-output "${{ inputs.sarif-output }}"
+      # Inputs go through the environment so their text is never parsed as shell.
+      env:
+        SENTINEL_PATH: ${{ inputs.path }}
+        SENTINEL_FAIL_ON: ${{ inputs.fail-on }}
+        SENTINEL_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+      run: sentinel ci "$SENTINEL_PATH" --fail-on "$SENTINEL_FAIL_ON" --sarif-output "$SENTINEL_SARIF_OUTPUT"
