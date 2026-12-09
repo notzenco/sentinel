@@ -18,10 +18,18 @@ All notable changes to Sentinel are documented here.
 
 ### Changed
 
-- The default rule pack is compiled into the binary. Setting `rules_dir`
-  still replaces it with your own rules.
-- The minimum supported Rust version is now 1.88 (dependencies already
-  required it), and CI checks it.
+- YAML is parsed with `serde-saphyr`, a safe-Rust parser, instead of the
+  deprecated `serde_yaml`, whose `unsafe-libyaml` backend is unmaintained
+  (RUSTSEC-2024-0449). Scanned YAML keeps YAML 1.2 scalars, and merge keys
+  (`<<`) are now expanded. Duplicate keys in `sentinel.yml` or a rule file
+  are reported with the line.
+- `chrono` (unmaintained, RUSTSEC-2026-0543) is removed. The report's
+  `generated_at` is RFC 3339 UTC to the second, without fractional seconds.
+- The default rule pack is compiled into the binary and lives in
+  `crates/rules/pack/`. Setting `rules_dir` still replaces it with your own
+  rules.
+- The minimum supported Rust version is now 1.89 (dependencies already
+  required more than the declared 1.85), and CI checks it.
 - Release binaries for Windows link the C runtime statically.
 - Dependencies are updated past RUSTSEC-2026-0649, -0650 and -0659
   (serde_json), RUSTSEC-2026-0592 (url) and RUSTSEC-2026-0204
@@ -30,6 +38,9 @@ All notable changes to Sentinel are documented here.
 
 ### Added
 
+- Published on crates.io as `sentinel-ai`: `cargo install --locked
+  sentinel-ai` installs the `sentinel` command. The libraries use the
+  `sentinel-ai-` prefix.
 - Linux arm64 (`aarch64-unknown-linux-gnu`) release archives, supported by
   `scripts/install.sh`.
 - `--help` describes every option, with examples and exit statuses.
