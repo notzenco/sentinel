@@ -1,6 +1,7 @@
 [package]
-name = "sentinel-common"
+name = "sentinel-ai-common"
 version.workspace = true
+description = "Shared path and scan-profile helpers for the Sentinel scanner"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

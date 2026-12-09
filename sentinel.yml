@@ -1,6 +1,5 @@
-rules_dir: rules
 exclude:
   - target/**
   - examples/**
-  - rules/**
+  - crates/rules/pack/**
 max_file_bytes: 2097152

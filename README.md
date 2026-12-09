@@ -22,12 +22,14 @@ iwr https://raw.githubusercontent.com/notzenco/sentinel/main/scripts/install.ps1
 
 Release archives for Linux (x86-64, arm64), macOS (Apple silicon, Intel) and Windows (x86-64) include SHA-256 checksum files. The install scripts verify checksums before copying the binary; set `SENTINEL_VERSION` (for example `v0.2.0`) to pin a release and `SENTINEL_INSTALL_DIR` to choose where it goes.
 
-## Install from source
+## Install with Cargo
 
-Requires Rust 1.89 or newer:
+Requires Rust 1.89 or newer. The crate is `sentinel-ai`; the command it installs is `sentinel`:
 
 ```bash
-cargo install --locked --git https://github.com/notzenco/sentinel sentinel
+cargo install --locked sentinel-ai
+# or the latest source
+cargo install --locked --git https://github.com/notzenco/sentinel sentinel-ai
 # or, from a checkout
 cargo install --locked --path apps/cli
 ```
@@ -122,7 +124,7 @@ SARIF output targets GitHub code scanning. HTML output creates a self-contained 
 
 ## Rules
 
-Rules are YAML files under `rules/` and use `version: 1`. This default rule pack is compiled into the binary, so installed copies need no rule files on disk. Setting `rules_dir` in `sentinel.yml` replaces the bundled pack with your own directory of rules.
+Rules are YAML files that use `version: 1`. The default rule pack lives in [`crates/rules/pack`](crates/rules/pack) and is compiled into the binary, so installed copies need no rule files on disk. Setting `rules_dir` in `sentinel.yml` replaces the bundled pack with your own directory of rules.
 
 ```yaml
 version: 1
@@ -159,11 +161,10 @@ Built-in config findings use stable ids by family:
 Sentinel automatically loads `sentinel.yml` from the working directory when present. Use `--config <file>` to select a specific config file.
 
 ```yaml
-rules_dir: rules
+# rules_dir: my-rules   # optional: replaces the bundled rule pack
 exclude:
   - target/**
   - examples/**
-  - rules/**
 max_file_bytes: 2097152
 ```
 
@@ -230,7 +231,7 @@ crates/mcp-analysis      MCP and agent configuration checks
 crates/github-actions    workflow checks
 crates/sarif             SARIF 2.1.0 output
 crates/html-report       self-contained HTML reports
-rules/                   default rule pack
+crates/rules/pack        default rule pack, compiled into the binary
 docs/                    architecture, threat model, ADRs
 ```
 

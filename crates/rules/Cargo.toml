@@ -1,6 +1,7 @@
 [package]
-name = "sentinel-rules"
+name = "sentinel-ai-rules"
 version.workspace = true
+description = "YAML rule engine and bundled rule pack for the Sentinel scanner"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -9,8 +10,8 @@ rust-version.workspace = true
 [dependencies]
 anyhow.workspace = true
 regex.workspace = true
-sentinel-common = { path = "../common" }
-sentinel-findings = { path = "../findings" }
+sentinel-common.workspace = true
+sentinel-findings.workspace = true
 serde.workspace = true
 serde-saphyr.workspace = true
 thiserror.workspace = true

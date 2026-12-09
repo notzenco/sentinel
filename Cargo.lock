@@ -876,7 +876,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
-name = "sentinel"
+name = "sentinel-ai"
 version = "0.2.0"
 dependencies = [
  "anyhow",
@@ -885,14 +885,25 @@ dependencies = [
  "colored",
  "indicatif",
  "predicates",
- "sentinel-common",
- "sentinel-findings",
- "sentinel-html-report",
- "sentinel-rules",
- "sentinel-sarif",
- "sentinel-scanner",
+ "sentinel-ai-common",
+ "sentinel-ai-findings",
+ "sentinel-ai-html-report",
+ "sentinel-ai-rules",
+ "sentinel-ai-sarif",
+ "sentinel-ai-scanner",
  "serde-saphyr",
  "serde_json",
+ "tempfile",
+]
+
+[[package]]
+name = "sentinel-ai-common"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "globset",
+ "ignore",
+ "serde",
  "tempfile",
 ]
 
@@ -907,22 +918,117 @@ dependencies = [
 ]
 
 [[package]]
-name = "sentinel-common"
+name = "sentinel-ai-findings"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "thiserror",
+]
+
+[[package]]
+name = "sentinel-ai-github-actions"
+version = "0.2.0"
+dependencies = [
+ "regex",
+ "sentinel-ai-common",
+ "sentinel-ai-findings",
+ "sentinel-ai-rules",
+]
+
+[[package]]
+name = "sentinel-ai-html-report"
 version = "0.2.0"
 dependencies = [
  "anyhow",
- "globset",
- "ignore",
+ "sentinel-ai-findings",
+ "tera",
+]
+
+[[package]]
+name = "sentinel-ai-jailbreak-analysis"
+version = "0.2.0"
+dependencies = [
+ "regex",
+ "sentinel-ai-common",
+ "sentinel-ai-findings",
+ "sentinel-ai-prompt-analysis",
+ "sentinel-ai-rules",
+]
+
+[[package]]
+name = "sentinel-ai-mcp-analysis"
+version = "0.2.0"
+dependencies = [
+ "regex",
+ "sentinel-ai-common",
+ "sentinel-ai-config",
+ "sentinel-ai-findings",
+ "sentinel-ai-rules",
+ "serde_json",
+ "toml",
+ "url",
+]
+
+[[package]]
+name = "sentinel-ai-prompt-analysis"
+version = "0.2.0"
+dependencies = [
+ "regex",
+ "sentinel-ai-common",
+ "sentinel-ai-findings",
+ "sentinel-ai-rules",
+]
+
+[[package]]
+name = "sentinel-ai-rules"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "regex",
+ "sentinel-ai-common",
+ "sentinel-ai-findings",
+ "serde",
+ "serde-saphyr",
+ "thiserror",
+ "walkdir",
+]
+
+[[package]]
+name = "sentinel-ai-sarif"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "sentinel-ai-findings",
+ "serde_json",
+]
+
+[[package]]
+name = "sentinel-ai-scanner"
+version = "0.2.0"
+dependencies = [
+ "anyhow",
+ "sentinel-ai-common",
+ "sentinel-ai-findings",
+ "sentinel-ai-github-actions",
+ "sentinel-ai-jailbreak-analysis",
+ "sentinel-ai-mcp-analysis",
+ "sentinel-ai-prompt-analysis",
+ "sentinel-ai-rules",
+ "sentinel-ai-secret-analysis",
  "serde",
  "tempfile",
 ]
 
 [[package]]
-name = "sentinel-findings"
+name = "sentinel-ai-secret-analysis"
 version = "0.2.0"
 dependencies = [
- "serde",
- "thiserror",
+ "once_cell",
+ "regex",
+ "sentinel-ai-common",
+ "sentinel-ai-findings",
+ "sentinel-ai-rules",
+ "serde_json",
 ]
 
 [[package]]
@@ -931,112 +1037,6 @@ version = "0.2.0"
 dependencies = [
  "serde",
  "tempfile",
-]
-
-[[package]]
-name = "sentinel-github-actions"
-version = "0.2.0"
-dependencies = [
- "regex",
- "sentinel-common",
- "sentinel-findings",
- "sentinel-rules",
-]
-
-[[package]]
-name = "sentinel-html-report"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "sentinel-findings",
- "tera",
-]
-
-[[package]]
-name = "sentinel-jailbreak-analysis"
-version = "0.2.0"
-dependencies = [
- "regex",
- "sentinel-common",
- "sentinel-findings",
- "sentinel-prompt-analysis",
- "sentinel-rules",
-]
-
-[[package]]
-name = "sentinel-mcp-analysis"
-version = "0.2.0"
-dependencies = [
- "regex",
- "sentinel-ai-config",
- "sentinel-common",
- "sentinel-findings",
- "sentinel-rules",
- "serde_json",
- "toml",
- "url",
-]
-
-[[package]]
-name = "sentinel-prompt-analysis"
-version = "0.2.0"
-dependencies = [
- "regex",
- "sentinel-common",
- "sentinel-findings",
- "sentinel-rules",
-]
-
-[[package]]
-name = "sentinel-rules"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "regex",
- "sentinel-common",
- "sentinel-findings",
- "serde",
- "serde-saphyr",
- "thiserror",
- "walkdir",
-]
-
-[[package]]
-name = "sentinel-sarif"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "sentinel-findings",
- "serde_json",
-]
-
-[[package]]
-name = "sentinel-scanner"
-version = "0.2.0"
-dependencies = [
- "anyhow",
- "sentinel-common",
- "sentinel-findings",
- "sentinel-github-actions",
- "sentinel-jailbreak-analysis",
- "sentinel-mcp-analysis",
- "sentinel-prompt-analysis",
- "sentinel-rules",
- "sentinel-secret-analysis",
- "serde",
- "tempfile",
-]
-
-[[package]]
-name = "sentinel-secret-analysis"
-version = "0.2.0"
-dependencies = [
- "once_cell",
- "regex",
- "sentinel-common",
- "sentinel-findings",
- "sentinel-rules",
- "serde_json",
 ]
 
 [[package]]

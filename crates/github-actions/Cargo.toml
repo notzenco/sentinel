@@ -1,6 +1,7 @@
 [package]
-name = "sentinel-github-actions"
+name = "sentinel-ai-github-actions"
 version.workspace = true
+description = "GitHub Actions workflow checks for the Sentinel scanner"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -8,7 +9,7 @@ rust-version.workspace = true
 
 [dependencies]
 regex.workspace = true
-sentinel-common = { path = "../common" }
-sentinel-findings = { path = "../findings" }
-sentinel-rules = { path = "../rules" }
+sentinel-common.workspace = true
+sentinel-findings.workspace = true
+sentinel-rules.workspace = true
 

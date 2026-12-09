@@ -1,6 +1,7 @@
 [package]
-name = "sentinel-html-report"
+name = "sentinel-ai-html-report"
 version.workspace = true
+description = "Self-contained HTML reports for the Sentinel scanner"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -8,6 +9,6 @@ rust-version.workspace = true
 
 [dependencies]
 anyhow.workspace = true
-sentinel-findings = { path = "../findings" }
+sentinel-findings.workspace = true
 tera.workspace = true
 

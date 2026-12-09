@@ -1,6 +1,7 @@
 [package]
-name = "sentinel-findings"
+name = "sentinel-ai-findings"
 version.workspace = true
+description = "Finding, severity and report types for the Sentinel scanner"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

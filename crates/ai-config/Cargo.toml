@@ -1,6 +1,7 @@
 [package]
 name = "sentinel-ai-config"
 version.workspace = true
+description = "AI agent and MCP configuration discovery and parsing for the Sentinel scanner"
 edition.workspace = true
 license.workspace = true
 repository.workspace = true

@@ -51,7 +51,7 @@ jobs:
       - name: Check the tag matches the crate version
         shell: bash
         run: |
-          version="$(cargo pkgid -p sentinel | sed 's/.*[@#]//')"
+          version="$(cargo pkgid -p sentinel-ai | sed 's/.*[@#]//')"
           if [ "v$version" != "$GITHUB_REF_NAME" ]; then
             echo "tag $GITHUB_REF_NAME does not match sentinel version $version" >&2
             exit 1
@@ -152,7 +152,7 @@ jobs:
         run: |
           sh scripts/install.sh
           "$SENTINEL_INSTALL_DIR/sentinel" --version
-          "$SENTINEL_INSTALL_DIR/sentinel" rules validate rules
+          "$SENTINEL_INSTALL_DIR/sentinel" rules validate crates/rules/pack
 
   smoke-install-windows:
     needs: publish
@@ -167,4 +167,4 @@ jobs:
         run: |
           ./scripts/install.ps1
           & "$env:SENTINEL_INSTALL_DIR\sentinel.exe" --version
-          & "$env:SENTINEL_INSTALL_DIR\sentinel.exe" rules validate rules
+          & "$env:SENTINEL_INSTALL_DIR\sentinel.exe" rules validate crates/rules/pack

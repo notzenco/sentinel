@@ -1,6 +1,10 @@
 [package]
-name = "sentinel"
+name = "sentinel-ai"
 version.workspace = true
+description = "Offline-first security scanner for AI applications, agents, prompts and MCP servers"
+readme = "../../README.md"
+keywords = ["security", "scanner", "mcp", "prompt-injection", "ai"]
+categories = ["command-line-utilities", "development-tools"]
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
@@ -15,12 +19,12 @@ anyhow.workspace = true
 clap.workspace = true
 colored.workspace = true
 indicatif.workspace = true
-sentinel-common = { path = "../../crates/common" }
-sentinel-findings = { path = "../../crates/findings" }
-sentinel-html-report = { path = "../../crates/html-report" }
-sentinel-rules = { path = "../../crates/rules" }
-sentinel-sarif = { path = "../../crates/sarif" }
-sentinel-scanner = { path = "../../crates/scanner" }
+sentinel-common.workspace = true
+sentinel-findings.workspace = true
+sentinel-html-report.workspace = true
+sentinel-rules.workspace = true
+sentinel-sarif.workspace = true
+sentinel-scanner.workspace = true
 serde-saphyr.workspace = true
 serde_json.workspace = true
 

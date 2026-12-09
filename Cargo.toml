@@ -47,6 +47,21 @@ toml = "0.9.8"
 url = "2.5.7"
 walkdir = "2.5.0"
 
+# Workspace crates. Keys keep the names the code imports; `package` is the
+# published crates.io name.
+sentinel-ai-config = { version = "0.2.0", path = "crates/ai-config" }
+sentinel-common = { package = "sentinel-ai-common", version = "0.2.0", path = "crates/common" }
+sentinel-findings = { package = "sentinel-ai-findings", version = "0.2.0", path = "crates/findings" }
+sentinel-rules = { package = "sentinel-ai-rules", version = "0.2.0", path = "crates/rules" }
+sentinel-scanner = { package = "sentinel-ai-scanner", version = "0.2.0", path = "crates/scanner" }
+sentinel-prompt-analysis = { package = "sentinel-ai-prompt-analysis", version = "0.2.0", path = "crates/prompt-analysis" }
+sentinel-mcp-analysis = { package = "sentinel-ai-mcp-analysis", version = "0.2.0", path = "crates/mcp-analysis" }
+sentinel-secret-analysis = { package = "sentinel-ai-secret-analysis", version = "0.2.0", path = "crates/secret-analysis" }
+sentinel-jailbreak-analysis = { package = "sentinel-ai-jailbreak-analysis", version = "0.2.0", path = "crates/jailbreak-analysis" }
+sentinel-sarif = { package = "sentinel-ai-sarif", version = "0.2.0", path = "crates/sarif" }
+sentinel-html-report = { package = "sentinel-ai-html-report", version = "0.2.0", path = "crates/html-report" }
+sentinel-github-actions = { package = "sentinel-ai-github-actions", version = "0.2.0", path = "crates/github-actions" }
+
 [profile.release]
 codegen-units = 1
 lto = "thin"

@@ -54,7 +54,7 @@ pub struct MatchSpec {
     pub config_key: Vec<String>,
 }
 
-/// The default rule pack under `rules/`, compiled in so installed binaries do
+/// The default rule pack under `pack/`, compiled in so installed binaries do
 /// not depend on the source tree. Keep in sync with that directory; a test
 /// checks it.
 const BUNDLED_RULES: &[(&str, &str)] = &[
@@ -72,7 +72,7 @@ macro_rules! bundled_rule {
     ($path:literal) => {
         (
             $path,
-            include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../rules/", $path)),
+            include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/pack/", $path)),
         )
     };
 }
@@ -289,7 +289,7 @@ mod tests {
 
     #[test]
     fn bundled_rules_match_the_rules_directory() {
-        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../rules");
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("pack");
         let on_disk = RuleSet::load_dir(&root).unwrap();
         let bundled = RuleSet::bundled().unwrap();
 
@@ -298,7 +298,7 @@ mod tests {
         assert_eq!(
             ids(&bundled),
             ids(&on_disk),
-            "add new files under rules/ to BUNDLED_RULES"
+            "add new files under pack/ to BUNDLED_RULES"
         );
     }
 
