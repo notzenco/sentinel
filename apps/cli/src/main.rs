@@ -236,8 +236,7 @@ fn execute_scan(
     options.profile = profile;
     options.rules_dir = config
         .rules_dir
-        .map(|path| resolve_config_relative_path(&path, loaded_config_path.as_deref()))
-        .or_else(default_rules_dir);
+        .map(|path| resolve_config_relative_path(&path, loaded_config_path.as_deref()));
     options.exclude = config.exclude;
     options.max_file_bytes = config.max_file_bytes;
 
@@ -267,23 +266,6 @@ fn load_config(target: &Path, path: Option<&PathBuf>) -> Result<(SentinelConfig,
         .validate(path.parent())
         .with_context(|| format!("invalid config {}", path.display()))?;
     Ok((config, Some(path)))
-}
-
-fn default_rules_dir() -> Option<PathBuf> {
-    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let workspace_rules = manifest_dir
-        .parent()
-        .and_then(|apps| apps.parent())
-        .map(|root| root.join("rules"));
-
-    if let Some(path) = workspace_rules {
-        if path.exists() {
-            return Some(path);
-        }
-    }
-
-    let cwd_rules = std::env::current_dir().ok()?.join("rules");
-    cwd_rules.exists().then_some(cwd_rules)
 }
 
 fn default_config_path(target: &Path) -> Option<PathBuf> {
