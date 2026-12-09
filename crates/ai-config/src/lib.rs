@@ -67,11 +67,7 @@ pub fn parse_structured_values(relative_path: &str, contents: &str) -> Vec<Value
     }
 
     if path.ends_with(".yaml") || path.ends_with(".yml") {
-        return serde_yaml::from_str::<serde_yaml::Value>(contents)
-            .ok()
-            .and_then(|value| serde_json::to_value(value).ok())
-            .into_iter()
-            .collect();
+        return parse_yaml_value(contents).into_iter().collect();
     }
 
     if path.ends_with(".toml") {
@@ -259,14 +255,23 @@ fn parse_fenced_structured_blocks(contents: &str) -> Vec<Value> {
 fn parse_block(language: &str, body: &str) -> Option<Value> {
     match language {
         "json" | "jsonc" => serde_json::from_str(body).ok(),
-        "yaml" | "yml" => serde_yaml::from_str::<serde_yaml::Value>(body)
-            .ok()
-            .and_then(|value| serde_json::to_value(value).ok()),
+        "yaml" | "yml" => parse_yaml_value(body),
         "toml" => toml::from_str::<toml::Value>(body)
             .ok()
             .and_then(|value| serde_json::to_value(value).ok()),
         _ => None,
     }
+}
+
+/// Parse YAML from a scanned file into a JSON value. `yes`/`no` stay strings as
+/// in YAML 1.2, and `.nan`/`.inf` become null rather than failing the whole
+/// file, which would let one odd value hide a config from analysis.
+fn parse_yaml_value(contents: &str) -> Option<Value> {
+    let options = serde_saphyr::options! {
+        strict_booleans: true,
+        non_finite_float_policy: serde_saphyr::NonFiniteFloatPolicy::PassThrough,
+    };
+    serde_saphyr::from_str_with_options(contents, options).ok()
 }
 
 fn is_supported_config_file(path: &str) -> bool {
@@ -292,6 +297,41 @@ fn normalize_key(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn yaml(contents: &str) -> Value {
+        let mut values = parse_structured_values("agent.yaml", contents);
+        assert_eq!(values.len(), 1, "{contents:?} did not parse");
+        values.remove(0)
+    }
+
+    #[test]
+    fn yaml_values_follow_yaml_1_2_scalars() {
+        let value = yaml("approval: no\nauto_approve: true\nmax_steps: 0\nlimit: null\n");
+        assert_eq!(value["approval"], "no", "YAML 1.1 booleans stay strings");
+        assert_eq!(value["auto_approve"], true);
+        assert_eq!(value["max_steps"], 0);
+        assert!(value["limit"].is_null());
+    }
+
+    #[test]
+    fn yaml_values_resolve_anchors_and_merge_keys() {
+        let value =
+            yaml("base: &base\n  tools: [execute_shell]\nagent:\n  <<: *base\n  name: ops\n");
+        assert_eq!(value["agent"]["tools"][0], "execute_shell");
+        assert_eq!(value["agent"]["name"], "ops");
+    }
+
+    #[test]
+    fn non_finite_yaml_numbers_do_not_hide_the_file() {
+        // A scanned file must not escape analysis through one odd value.
+        let value = yaml("temperature: .nan\ntools: [execute_shell]\n");
+        assert_eq!(value["tools"][0], "execute_shell");
+    }
+
+    #[test]
+    fn duplicate_yaml_keys_are_not_parsed() {
+        assert!(parse_structured_values("agent.yaml", "a: 1\na: 2\n").is_empty());
+    }
 
     #[test]
     fn recognizes_claude_mcp_config() {

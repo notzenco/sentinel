@@ -270,7 +270,7 @@ fn find_config_key(contents: &str, config_key: &str) -> Option<usize> {
 
 fn parse_rule(raw: &str, origin: &str) -> Result<Rule> {
     let rule: Rule =
-        serde_yaml::from_str(raw).with_context(|| format!("failed to parse rule {origin}"))?;
+        serde_saphyr::from_str(raw).with_context(|| format!("failed to parse rule {origin}"))?;
     rule.validate()
         .with_context(|| format!("failed to validate rule {origin}"))?;
     Ok(rule)
@@ -320,7 +320,7 @@ match:
     - md
 "#;
 
-        let rule: Rule = serde_yaml::from_str(raw).unwrap();
+        let rule: Rule = serde_saphyr::from_str(raw).unwrap();
         rule.validate().unwrap();
         assert_eq!(rule.id, "PROMPT001");
         assert_eq!(rule.severity, Severity::High);

@@ -24,7 +24,7 @@ Release archives for Linux (x86-64, arm64), macOS (Apple silicon, Intel) and Win
 
 ## Install from source
 
-Requires Rust 1.88 or newer:
+Requires Rust 1.89 or newer:
 
 ```bash
 cargo install --locked --git https://github.com/notzenco/sentinel sentinel

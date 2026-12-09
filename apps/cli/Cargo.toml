@@ -21,7 +21,7 @@ sentinel-html-report = { path = "../../crates/html-report" }
 sentinel-rules = { path = "../../crates/rules" }
 sentinel-sarif = { path = "../../crates/sarif" }
 sentinel-scanner = { path = "../../crates/scanner" }
-serde_yaml.workspace = true
+serde-saphyr.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
