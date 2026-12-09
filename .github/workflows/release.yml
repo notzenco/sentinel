@@ -6,7 +6,7 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -19,24 +19,43 @@ jobs:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
             archive: tar.gz
-          - os: macos-14
+            native: true
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            archive: tar.gz
+            native: true
+          - os: macos-latest
             target: x86_64-apple-darwin
             archive: tar.gz
-          - os: macos-14
+            native: false
+          - os: macos-latest
             target: aarch64-apple-darwin
             archive: tar.gz
+            native: true
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             archive: zip
+            native: true
+    env:
+      # Link the C runtime statically so Windows hosts need no VC++ redistributable.
+      RUSTFLAGS: ${{ contains(matrix.target, 'windows') && '-C target-feature=+crt-static' || '' }}
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
       - uses: Swatinem/rust-cache@v2
         with:
           key: release-${{ matrix.target }}
+      - name: Check the tag matches the crate version
+        shell: bash
+        run: |
+          version="$(cargo pkgid -p sentinel | sed 's/.*[@#]//')"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "tag $GITHUB_REF_NAME does not match sentinel version $version" >&2
+            exit 1
+          fi
       - run: cargo build --release --locked --bin sentinel --target ${{ matrix.target }}
       - name: Package binary
         shell: pwsh
@@ -44,7 +63,7 @@ jobs:
           $target = "${{ matrix.target }}"
           $version = "${{ github.ref_name }}"
           $package = "sentinel-$version-$target"
-          $root = Join-Path "dist" $package
+          $root = "dist/$package"
           New-Item -ItemType Directory -Force -Path $root | Out-Null
 
           $binary = if ($IsWindows) { "sentinel.exe" } else { "sentinel" }
@@ -63,6 +82,17 @@ jobs:
           $hash = (Get-FileHash $asset -Algorithm SHA256).Hash.ToLowerInvariant()
           $assetName = Split-Path $asset -Leaf
           "$hash  $assetName" | Out-File "$asset.sha256" -Encoding ascii -NoNewline
+          "PACKAGE_DIR=$root" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Smoke test the packaged binary
+        if: matrix.native
+        shell: bash
+        run: |
+          "$PACKAGE_DIR/sentinel" --version
+          # Run outside the checkout so only the bundled rule pack is available.
+          cp -R examples "$RUNNER_TEMP/examples"
+          cd "$RUNNER_TEMP"
+          "$GITHUB_WORKSPACE/$PACKAGE_DIR/sentinel" scan examples --json --output report.json
+          grep -q '"rule_id": "AGENT004"' report.json
       - uses: actions/upload-artifact@v7
         with:
           name: sentinel-${{ matrix.target }}
@@ -75,14 +105,28 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
+      - name: Extract release notes from CHANGELOG.md
+        run: |
+          awk -v tag="$GITHUB_REF_NAME" '
+            index($0, "## " tag " ") == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "CHANGELOG.md has no section for $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
       - uses: softprops/action-gh-release@v3
         with:
-          generate_release_notes: true
+          body_path: release-notes.md
           files: |
             dist/*.tar.gz
             dist/*.zip
@@ -96,9 +140,10 @@ jobs:
       matrix:
         os:
           - ubuntu-latest
-          - macos-14
+          - ubuntu-24.04-arm
+          - macos-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install published release archive
         shell: bash
         env:
@@ -113,7 +158,7 @@ jobs:
     needs: publish
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Install published release archive
         shell: pwsh
         env:
