@@ -346,10 +346,10 @@ fn finding_matches_filters(
     only_rules: &HashSet<String>,
     exclude_rules: &HashSet<String>,
 ) -> bool {
-    if let Some(severity) = filters.severity {
-        if !finding.severity.is_at_least(severity) {
-            return false;
-        }
+    if let Some(severity) = filters.severity
+        && !finding.severity.is_at_least(severity)
+    {
+        return false;
     }
 
     let rule_id = finding.rule_id.to_ascii_lowercase();
@@ -377,12 +377,11 @@ fn emit_text(body: &str, output: Option<&PathBuf>) -> Result<()> {
 }
 
 fn write_file(path: &PathBuf, body: &str) -> Result<()> {
-    if let Some(parent) = path.parent() {
-        if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent).with_context(|| {
-                format!("failed to create output directory {}", parent.display())
-            })?;
-        }
+    if let Some(parent) = path.parent()
+        && !parent.as_os_str().is_empty()
+    {
+        fs::create_dir_all(parent)
+            .with_context(|| format!("failed to create output directory {}", parent.display()))?;
     }
     fs::write(path, body).with_context(|| format!("failed to write {}", path.display()))
 }

@@ -117,15 +117,14 @@ pub fn analyze_secret_file(
         }
     }
 
-    if !found_specific_secret {
-        if let Some(captures) = ASSIGNMENT_PATTERN.captures(contents) {
-            let Some(secret_value) = captures.get(2) else {
-                return findings;
-            };
-            let value = secret_value.as_str();
-            if shannon_entropy(value) >= 4.0 && unique_character_count(value) >= 12 {
-                let (line, column) = line_col_for_offset(contents, secret_value.start());
-                findings.push(Finding {
+    if !found_specific_secret && let Some(captures) = ASSIGNMENT_PATTERN.captures(contents) {
+        let Some(secret_value) = captures.get(2) else {
+            return findings;
+        };
+        let value = secret_value.as_str();
+        if shannon_entropy(value) >= 4.0 && unique_character_count(value) >= 12 {
+            let (line, column) = line_col_for_offset(contents, secret_value.start());
+            findings.push(Finding {
                     id: id_allocator.next_id(),
                     rule_id: "SEC100".to_string(),
                     title: "High entropy secret-like assignment".to_string(),
@@ -136,7 +135,6 @@ pub fn analyze_secret_file(
                     location: Location::new(relative_path, Some(line), Some(column)),
                     recommendation: "Move sensitive values to a secret manager and replace committed values with references.".to_string(),
                 });
-            }
         }
     }
 
