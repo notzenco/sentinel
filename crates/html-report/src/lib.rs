@@ -186,4 +186,27 @@ mod tests {
         assert!(html.contains("Sentinel Security Report"));
         assert!(html.contains("No findings were detected."));
     }
+
+    #[test]
+    fn escapes_scanned_content() {
+        // Paths and descriptions come from the scanned repository.
+        use sentinel_findings::{Category, Confidence, Finding, Location, Severity};
+        let finding = Finding {
+            id: "SENT-0001".into(),
+            rule_id: "PROMPT001".into(),
+            title: "Prompt instruction override".into(),
+            description: "<script>alert(1)</script>".into(),
+            severity: Severity::High,
+            confidence: Confidence::High,
+            category: Category::PromptInjection,
+            location: Location::new("<img src=x onerror=alert(2)>.md", Some(1), None),
+            recommendation: "Isolate untrusted input.".into(),
+        };
+        let report = ScanReport::new(".", 1, vec![finding], "0.1.3");
+        let html = render_html(&report).unwrap();
+
+        assert!(!html.contains("<script>alert"), "{html}");
+        assert!(!html.contains("<img src=x"), "{html}");
+        assert!(html.contains("&lt;script&gt;alert(1)&lt;&#x2F;script&gt;"));
+    }
 }
