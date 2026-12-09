@@ -16,6 +16,17 @@ use std::str::FromStr;
 #[derive(Debug, Parser)]
 #[command(name = "sentinel")]
 #[command(about = "Offline-first AI security scanner")]
+#[command(
+    long_about = "Offline-first security scanner for AI applications, agents, prompts and MCP servers.\n\n\
+        Scans files locally for prompt injection, jailbreaks, leaked secrets, risky MCP and agent \
+        configuration, and unsafe GitHub Actions workflows. Nothing is uploaded."
+)]
+#[command(after_help = "Examples:\n  \
+    sentinel scan .\n  \
+    sentinel scan prompts/ --json\n  \
+    sentinel scan . --sarif --output sentinel.sarif\n  \
+    sentinel ci . --fail-on high\n\n\
+    Exit status: 0 on success, 1 when a --fail-on threshold is met, 2 on errors.")]
 #[command(version)]
 struct Cli {
     #[command(subcommand)]
@@ -38,19 +49,26 @@ enum Commands {
 
 #[derive(Debug, Args, Clone)]
 struct ScanArgs {
+    /// File or directory to scan
     #[arg(default_value = ".")]
     path: PathBuf,
+    /// Print the report as JSON
     #[arg(long, conflicts_with_all = ["sarif", "html"])]
     json: bool,
+    /// Print the report as SARIF 2.1.0 for code scanning tools
     #[arg(long, conflicts_with_all = ["json", "html"])]
     sarif: bool,
+    /// Write a self-contained HTML report (to report.html unless --output is given)
     #[arg(long, conflicts_with_all = ["json", "sarif"])]
     html: bool,
+    /// Write the report to this file instead of standard output
     #[arg(short, long)]
     output: Option<PathBuf>,
+    /// Config file to use instead of ./sentinel.yml or <PATH>/sentinel.yml
     #[arg(long)]
     config: Option<PathBuf>,
-    #[arg(long, value_parser = parse_severity)]
+    /// Exit with status 1 if any finding is at or above this severity
+    #[arg(long, value_parser = parse_severity, value_name = "SEVERITY")]
     fail_on: Option<Severity>,
     #[command(flatten)]
     filters: FilterArgs,
@@ -58,13 +76,17 @@ struct ScanArgs {
 
 #[derive(Debug, Args, Clone)]
 struct CiArgs {
+    /// File or directory to scan
     #[arg(default_value = ".")]
     path: PathBuf,
+    /// Config file to use instead of ./sentinel.yml or <PATH>/sentinel.yml
     #[arg(long)]
     config: Option<PathBuf>,
-    #[arg(long, value_parser = parse_severity, default_value = "high")]
+    /// Exit with status 1 if any finding is at or above this severity
+    #[arg(long, value_parser = parse_severity, default_value = "high", value_name = "SEVERITY")]
     fail_on: Severity,
-    #[arg(long)]
+    /// Also write a SARIF report to this file
+    #[arg(long, value_name = "FILE")]
     sarif_output: Option<PathBuf>,
     #[command(flatten)]
     filters: FilterArgs,
@@ -72,19 +94,26 @@ struct CiArgs {
 
 #[derive(Debug, Args, Clone)]
 struct ProfileArgs {
+    /// File or directory to scan
     #[arg(default_value = ".")]
     path: PathBuf,
+    /// Print the report as JSON
     #[arg(long, conflicts_with_all = ["sarif", "html"])]
     json: bool,
+    /// Print the report as SARIF 2.1.0 for code scanning tools
     #[arg(long, conflicts_with_all = ["json", "html"])]
     sarif: bool,
+    /// Write a self-contained HTML report (to report.html unless --output is given)
     #[arg(long, conflicts_with_all = ["json", "sarif"])]
     html: bool,
+    /// Write the report to this file instead of standard output
     #[arg(short, long)]
     output: Option<PathBuf>,
+    /// Config file to use instead of ./sentinel.yml or <PATH>/sentinel.yml
     #[arg(long)]
     config: Option<PathBuf>,
-    #[arg(long, value_parser = parse_severity)]
+    /// Exit with status 1 if any finding is at or above this severity
+    #[arg(long, value_parser = parse_severity, value_name = "SEVERITY")]
     fail_on: Option<Severity>,
     #[command(flatten)]
     filters: FilterArgs,
@@ -92,10 +121,13 @@ struct ProfileArgs {
 
 #[derive(Debug, Args, Clone, Default)]
 struct FilterArgs {
+    /// Report only findings at or above this severity
     #[arg(long, value_parser = parse_severity)]
     severity: Option<Severity>,
+    /// Report only this rule (repeatable)
     #[arg(long = "only-rule", value_name = "RULE_ID")]
     only_rules: Vec<String>,
+    /// Leave out this rule (repeatable)
     #[arg(long = "exclude-rule", value_name = "RULE_ID")]
     exclude_rules: Vec<String>,
 }
@@ -114,6 +146,7 @@ enum RulesCommands {
 
 #[derive(Debug, Args)]
 struct RulesValidateArgs {
+    /// Directory of YAML rule files
     #[arg(default_value = "rules")]
     path: PathBuf,
 }
