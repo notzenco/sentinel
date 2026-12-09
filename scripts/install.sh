@@ -16,14 +16,7 @@ esac
 
 case "$arch" in
   x86_64|amd64) arch_target="x86_64" ;;
-  arm64|aarch64)
-    if [ "$os" = "Darwin" ]; then
-      arch_target="aarch64"
-    else
-      echo "linux arm64 release assets are not published yet" >&2
-      exit 1
-    fi
-    ;;
+  arm64|aarch64) arch_target="aarch64" ;;
   *) echo "unsupported architecture: $arch" >&2; exit 1 ;;
 esac
 
@@ -43,7 +36,10 @@ base_url="https://github.com/$REPO/releases/download/$VERSION"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "$tmp_dir"' EXIT
 
-curl -fsSL "$base_url/$asset" -o "$tmp_dir/$asset"
+if ! curl -fsSL "$base_url/$asset" -o "$tmp_dir/$asset"; then
+  echo "could not download $asset; Sentinel $VERSION may not publish a $target build" >&2
+  exit 1
+fi
 curl -fsSL "$base_url/$asset.sha256" -o "$tmp_dir/$asset.sha256"
 
 (
